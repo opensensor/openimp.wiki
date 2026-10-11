@@ -1,6 +1,6 @@
 # Environment variables of OpenIMP
 
-OpenIMP reads about 85 `OPENIMP_*` variables (84 distinct names in `src/` at `aperto`). They are read by `libimp.so` inside the streamer process, so set them in the streamer's init script or environment, not in your login shell.
+OpenIMP reads many `OPENIMP_*` variables; this page lists the ones documented for **RC1 (v2026.10.11-rc1)** (checked against `src/` and `docs/OPENIMP_BEYOND_VENDOR.md` at the tag). Switches that exist only in later work (agg-36) are not listed. They are read by `libimp.so` inside the streamer process, so set them in the streamer's init script or environment, not in your login shell.
 
 Class: **user-facing** means safe to set in production. **debug-only** means diagnostics or A/B rollback; do not set in production.
 
@@ -21,10 +21,15 @@ Class: **user-facing** means safe to set in production. **debug-only** means dia
 | `OPENIMP_T20_MBRC` | `1` enables the macroblock-level rate control inside the T20 OEM controller | off | user-facing (opt-in) |
 | `OPENIMP_EPRC_MBRC` | `1` enables the macroblock-level RC on T21/T23 | off | user-facing (opt-in) |
 | `OPENIMP_EPRC_QP_DOWN1` | `1`/`2` limits how fast QP may fall (T21/T23) | off | user-facing (opt-in) |
+| `OPENIMP_T31_ROI` | `0` refuses `IMP_Encoder_SetChnRoiAttr` on T31 (encoder ROI, beyond vendor) | on | user-facing |
+| `OPENIMP_T21_ROI` | `0` switches the T21 encoder ROI programming off | on | user-facing |
+| `OPENIMP_T23_ROI` | `0` switches the T23 encoder ROI (native Helix encoder) off; probe the symbol `OpenIMP_Cap_T23HelixRoi` to detect the feature | on | user-facing |
+| `OPENIMP_T41_ROI` | `1` enables the experimental T41 ROI table (not device-tested; the call returns -1 while off) | off | debug-only |
+| `OPENIMP_VBM_PARK` | `0` frees the frame-source pool of a disabled channel at once instead of parking it for the next pool (T23 default is parking, as on T21) | on | debug-only |
 | `OPENIMP_MOTION_V2` | motion v2 (bounding boxes, strength, false-alarm suppression): unset, `1`/`on`/`all` = all features; `0`/`off`/`vendor` = vendor algorithm; `shadow` = all but override; a number = feature mask. Fine tuning: `OPENIMP_MOTION_V2_BG`/`_SUPPRESS`/`_BLOBS`/`_OVERRIDE` (0/1) and parameters `_LEARN`, `_K`, `_MIN_DELTA`, `_SUPPRESS_MS`, `_JUMP_PCT`, `_MIN_CELLS`, `_MIN_FRAMES`, `_MIN_MOVE`. See [Beyond the Vendor](Beyond-the-Vendor) | on (since 2026-10-04) | user-facing |
 | `OPENIMP_LOG_SYSLOG` | `1` also logs to syslog | off | user-facing |
 
-Note on `OPENIMP_T10_RC` / `OPENIMP_T20_RC`: the OEM-style controller is the default on T10/T20 in `aperto` (device-tested on cam-C and cam-E); it only runs for CBR and VBR, other modes use the GOP controller. Older notes that call it opt-in are outdated. Read the "effective rate control" log line at channel creation to see what actually runs.
+Note on `OPENIMP_T10_RC` / `OPENIMP_T20_RC`: the OEM-style controller is the default on T10/T20 in RC1 (device-tested on cam-C and cam-E); it only runs for CBR and VBR, other modes use the GOP controller. Older notes that call it opt-in are outdated. Read the "effective rate control" log line at channel creation to see what actually runs.
 
 ## Memory
 
@@ -44,6 +49,8 @@ Note on `OPENIMP_T10_RC` / `OPENIMP_T20_RC`: the OEM-style controller is the def
 | `OPENIMP_PROFILE`, `OPENIMP_PROFILE_INTERVAL` | periodic profile report; interval in completed frames | debug-only |
 | `OPENIMP_DEBUG_TRACE`, `OPENIMP_STARTUP_TRACE` | very verbose tracing | debug-only |
 | `OPENIMP_MOTION_V2_LOG` | `1` = one stderr line per change of the vendor or v2 motion decision | debug-only |
+| `OPENIMP_T23_HELIX_BSF` | `1` hard bitstream limit on T23; needs a patched kernel, device test open | debug-only (opt-in) |
+| `OPENIMP_T31_DUMP_SOURCE_DIR` | dump source frames to a directory | debug-only |
 | `OPENIMP_T31_VBR_LOOP` | `0` forces open-loop VBR on T31 | debug-only |
 | `OPENIMP_T31_AVC_LEGACY` | `1` restores the pre-fix T31 H.264 recovery path | debug-only |
 | `OPENIMP_T31_COMPANION_STAGE` | `0` skips the AVPU JPEG companion core per H.264 frame | debug-only |

@@ -1,14 +1,18 @@
-# Per-SoC status
+# Per-SoC status (RC1)
 
-State of the `aperto` branch (2026-10-04). "Fully open" = open driver, OpenIMP and streamer run from a flashed image. Details: [Supported SoCs and Sensors](Supported-SoCs-and-Sensors), [Feature Matrix](Feature-Matrix).
+State of release candidate **RC1 v2026.10.11-rc1** (OpenIMP agg-35 687a68e4, open-tx-isp 6e464ac7). "Fully open" = open driver, OpenIMP and streamer run from a flashed image. Recommended streamer: **timps v1.10.0**. Evidence: the agg-35 soak ran on 10 cameras from 2026-10-10 18:04 to 2026-10-11 08:00 (about 14 h) with 0 kernel oopses, 0 unexplained reboots and 0 streamer restarts. Details: [Changelog](Changelog), [Feature Matrix](Feature-Matrix), [Supported SoCs and Sensors](Supported-SoCs-and-Sensors). Release: [v2026.10.11-rc1](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1).
 
-| SoC | Kernel | Status |
+**Release SoCs:** T10, T20, T21, T23, T31. **Experimental** (not part of the release promise): T30, T40, T41.
+
+| SoC | Kernel | RC1 status |
 |---|---|---|
-| T10 | 3.10.14 | Fully open; H.264, hardware JPEG, second stream, OSD, motion detection, day/night; reload (5 cycles) and boot guard verified. Image controls partly documented. |
-| T20 | 3.10.14 | Fully open; 1 h 44 min soak without errors; vendor-identical OEM rate controller by default. |
-| T21 | 3.10.14 | Fully open; vendor-identical rate controller, reference-buffer sharing on; AE/ADR/defog/AWB lifted from the vendor module. |
-| T23 | 3.10.14 | Fully open with the native Helix encoder, no vendor helper (2 h 34 min soak). Open: rare single Helix encode error (errno 5), no real WDR. |
-| T30 | 3.10.14 | Builds against a real T30 kernel; not device-verified in the campaign. |
-| T31 | 3.10.14 | Reference SoC: H.264, HEVC, hardware JPEG, OSD, rotation, AEC; 2 h 53 min soak without errors. |
-| T40 | 4.4.94 | Builds; AVPU H.264 path from upstream work; not part of the device campaign. |
-| T41 | 4.4.94 | Fully open from a flashed image (H.264, H.265); reload verified (10/10). Open: live flip, night column noise, short IVS gaps, OOM with three parallel streams at 30 MB rmem (26 MB works). |
+| T10 | 3.10.14 | **Release.** Fully open: H.264, hardware JPEG, second stream, OSD, motion detection, day/night, reload and boot guard. `isp-m0` reports the analog gain step the AE really reaches (142 instead of 144 on the tested sensor), which a streamer's day/night rule needs; device-tested. Front-crop window kept until a downscaled channel opens. Audio input/output and AEC device-tested (ERLE 25 dB on a speech segment). Image controls partly documented. Seen in the agg-32 soak: a few rounds with Day mode in the dark and a black frame (3 events in 44 h). |
+| T20 | 3.10.14 | **Release.** Fully open: vendor-identical OEM rate controller by default, SMART/CBR/VBR, encoder ROI and chroma QP offset, OSD through the IPU hook, real motion detection, audio and AEC (ERLE 24 dB). `isp-m0` gain cap fix for day/night (the streamer needs the matching change; use timps v1.10.0). AeComp monotonic. |
+| T21 | 3.10.14 | **Release.** Fully open: vendor-identical eprc rate controller, reference-buffer sharing, lifted AE/ADR/defog/AWB, `SetBrightness` acts and sepia works (beyond vendor), `ae_it_max_us` acts, encoder ROI. Encoder denoise follows the vendor semantics. Audio and AEC (ERLE 20 dB; vendor stack on the same model 16 dB). |
+| T23 | 3.10.14 | **Release.** Fully open with the native Helix encoder, no vendor helper. Encoder ROI effective (capability marker `OpenIMP_Cap_T23HelixRoi`), front-crop hang fixed, AF statistics on by default, MSCA scratch buffer, vendor AE default. Rare Helix errno 5: 0 errors in 6 days since the kernel fix (provisionally closed). No real WDR. Known: one unexplained silent reboot of a camera under agg-34 (kernel-log capture installed); day/night flapping at dusk with one streamer is streamer logic. |
+| T30 | 3.10.14 | **Experimental.** No T30 camera in the lab: host and build evidence only. A source-only H.264 path exists (the T30 contributor's live gate is documented in `docs/T30_STATUS.md`). Matrix: 54 gaps of 347 vendor functions, all missing exports. |
+| T31 | 3.10.14 | **Release**, reference SoC. H.264, HEVC, hardware JPEG, OSD, rotation, AEC (ERLE 25 dB), encoder ROI (beyond vendor, up to 10 windows). Front crop is effective and guarded (refuses windows the MSCA would have to upscale). WDR statistics ring persistent across STREAMOFF (100 stop/start cycles, 20 reloads without anomaly). Known: one black picture of about 80 s during a streamer-driven day/night probe, not understood. AeComp works but the AE needs about 30 s to settle. |
+| T40 | 4.4.94 | **Experimental.** First OpenIMP device run (vendor kernel driver, vendor libimp side by side): AddSensor/EnableSensor, FrameSource 3840x2160 + 640x360, H.264 on both channels, OSD, IVS and more pass. Open: CBR delivers only about 20 % of the target rate, no H.265, `GetBrightness` returns -1. Matrix: 120 gaps of 398 vendor functions. |
+| T41 | 4.4.94 | **Experimental.** Fully open from a flashed image (H.264, H.265); reload verified (10/10); tuning (gamma, CCM, CSC presets, manual exposure readback) and driver controls (frame drop, sensor register, WDR enable, AF weight) device-tested; apitest 260 PASS / 9 FAIL. Open: channel 1 colour at night, night column noise, short IVS gaps; MSCA channel-1 latch (`t41_msca_cfg_update=2`, opt-in) is correct up to 768x432, larger sub-streams can hang the SoC. No audio hardware on the test board (API level only). |
+
+C100 is not covered.

@@ -2,6 +2,8 @@
 
 * [Home](Home)
 * [Supported SoCs and Sensors](Supported-SoCs-and-Sensors)
+* [Per-SoC Status](Per-SoC-Status)
+* [Feature Matrix](Feature-Matrix)
 * [Architecture](Architecture)
 * [Building](Building)
 * [Installing and Switching](Installing-and-Switching)
@@ -15,5 +17,4 @@
 * [Changelog](Changelog)
 * [Release Scheme](Release-Scheme)
 
-- [Feature Matrix](Feature-Matrix)
-- [Per-SoC Status](Per-SoC-Status)
+**Current: RC1 (v2026.10.11-rc1)**

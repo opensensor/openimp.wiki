@@ -30,7 +30,7 @@ How the packages build:
 - `open-tx-isp` is a kernel-module package. It builds `driver/<soc>` out of tree against the thingino kernel and installs `tx-isp-<soc>.ko`. It builds after `ingenic-sdk`, so it replaces the vendor module while the SDK sensor, audio and AVPU modules stay.
 - `openimp` runs `build-for-device.sh <SOC>` with the thingino toolchain and installs `libimp.so` into staging and the target. A finalize hook re-installs it last so nothing overwrites it. It also installs `openimp-tuningd` with an init script and a config file.
 - Kernel 3.10.14 trees: T10, T20, T21, T23, T30, T31. Kernel 4.4.94 trees: T40, T41.
-- The packages fetch `aperto` of the opensensor repositories and are pinned to a full commit SHA in `package/openimp/openimp.mk` and `package/open-tx-isp/open-tx-isp.mk`; update both together. See [Release Scheme](Release-Scheme).
+- The packages fetch the repositories (branch `aperto` of the opensensor repositories, `next` of the Lu-Fi forks) and are pinned in `package/openimp/openimp.mk` and `package/open-tx-isp/open-tx-isp.mk` to a full commit SHA or, since RC1, to the tag `v2026.10.11-rc1`; update both together. See [Release Scheme](Release-Scheme).
 
 ## Standalone
 
