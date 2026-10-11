@@ -1,7 +1,7 @@
 # Architecture
 
 ```
- streamer (timps)            userspace
+ application                 userspace
    |  IMP API (same signatures as the vendor SDK)
  libimp.so  (OpenIMP)        userspace
    |  /dev/isp-m0, framechan*, /dev/rmem, encoder device nodes
@@ -14,7 +14,6 @@
 
 - **open-tx-isp** replaces the vendor `tx-isp-<soc>.ko`. It is installed under the canonical module name so the SDK sensor drivers and the module load lists keep working. It provides the ISP pipeline (AE, AWB, denoise, gamma, ...), frame channels, the tuning interface used by `IMP_ISP_Tuning_*`, and the sensor registry under `/proc/jz/sensor`.
 - **OpenIMP** replaces the vendor `libimp.so` (framesource, ISP tuning, encoder, JPEG, OSD, IVS, audio I/O, system, DMA allocator). It exposes the standard IMP API. Extras that go beyond the vendor are reachable through the same calls (see [Beyond the Vendor](Beyond-the-Vendor) in the OpenIMP wiki).
-- **timps** is the streamer. With the compile-time switch `USE_OPENIMP` it enables the additional per-SoC controls.
 - A small helper, `openimp-tuningd`, can keep image policy and gain feedback independent of capture ownership (installed by the thingino package).
 
 ## Memory regions

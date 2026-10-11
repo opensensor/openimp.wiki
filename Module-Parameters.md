@@ -14,7 +14,7 @@ Many diagnostic parameters exist per SoC (T23 regtrace `source_*`/`direct_*`, T4
 | `isp_memopt` | int, read-only | 1 on T41, 0 on T23, T31, T40 | ISP memory optimisation. T23, T31, T40, T41. |
 | `direct_mode` | int, perm 0 | 0 | ISP direct mode. T23, T41. |
 
-| `fcrop_upscale_pct` | uint, 0644 | 0 | Front crop (`IMP_ISP_Tuning_SetFrontCrop`): percentage by which the geometry check tolerates an MSCA upscale; 0 = no upscaling allowed, a window smaller than a running channel's scaler output is refused with -EINVAL. T23 and T31 only. Measured on T23: upscaling up to 2.0 works, at 2.2 the MSCA stalled briefly and the crop was dropped without a reboot; the T31 limit was not established, leave it at 0. **Also a runtime marker:** `/sys/module/tx_isp_t23/parameters/fcrop_upscale_pct` or `/sys/module/tx_isp_t31/parameters/fcrop_upscale_pct` exists only in drivers with the safe front-crop path, so a streamer can test for the file before offering front crop. |
+| `fcrop_upscale_pct` | uint, 0644 | 0 | Front crop (`IMP_ISP_Tuning_SetFrontCrop`): percentage by which the geometry check tolerates an MSCA upscale; 0 = no upscaling allowed, a window smaller than a running channel's scaler output is refused with -EINVAL. T23 and T31 only. Measured on T23: upscaling up to 2.0 works, at 2.2 the MSCA stalled briefly and the crop was dropped without a reboot; the T31 limit was not established, leave it at 0. **Also a runtime marker:** `/sys/module/tx_isp_t23/parameters/fcrop_upscale_pct` or `/sys/module/tx_isp_t31/parameters/fcrop_upscale_pct` exists only in drivers with the safe front-crop path, so an application can test for the file before offering front crop. |
 
 ## T10 / T20 (shared firmware generation)
 
@@ -29,7 +29,7 @@ Many diagnostic parameters exist per SoC (T23 regtrace `source_*`/`direct_*`, T4
 | `t20_trace`, `t20_trace_events`, `t20_*_allow_mask`, `t20_frame_end_stage`, `t20_park_fw_after_first_pass` | various | Firmware event tracing and IRQ/event gating (bring-up). |
 | `t20_ae_last_*`, `t20_awb_last_*`, `t20_iridix_*` (0444) | - | Read-only controller telemetry (last mean, target, exposure, gains, colour temperature). Useful to watch AE/AWB convergence from the shell. |
 
-T10/T20 in RC1: `/proc/jz/isp/isp-m0` ("MAX SENSOR analog gain") reports the analog gain the AE really reaches (the smaller of the sensor maximum and the `SetMaxAgain` ceiling, rounded to the sensor's gain table step); a streamer's day/night rule that waits for the cap depends on it. There is no parameter for it.
+T10/T20 in RC1: `/proc/jz/isp/isp-m0` ("MAX SENSOR analog gain") reports the analog gain the AE really reaches (the smaller of the sensor maximum and the `SetMaxAgain` ceiling, rounded to the sensor's gain table step); a day/night rule that waits for the cap depends on it. There is no parameter for it.
 
 ## T21
 
@@ -45,7 +45,7 @@ T10/T20 in RC1: `/proc/jz/isp/isp-m0` ("MAX SENSOR analog gain") reports the ana
 
 ## T23
 
-Stock-like defaults of RC1 (they ran overnight plus many streamer restarts). Parameters with `0644` can be changed at run time under `/sys/module/tx_isp_t23/parameters/`. "debug" parameters exist for bisecting.
+Stock-like defaults of RC1 (they ran overnight plus many application restarts). Parameters with `0644` can be changed at run time under `/sys/module/tx_isp_t23/parameters/`. "debug" parameters exist for bisecting.
 
 | Parameter | Default | Meaning |
 |---|---|---|

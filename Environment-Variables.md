@@ -1,6 +1,6 @@
 # Environment variables of OpenIMP
 
-OpenIMP reads many `OPENIMP_*` variables; this page lists the ones documented for **RC1 (v2026.10.11-rc1)** (checked against `src/` and `docs/OPENIMP_BEYOND_VENDOR.md` at the tag). Switches that exist only in later work (agg-36) are not listed. They are read by `libimp.so` inside the streamer process, so set them in the streamer's init script or environment, not in your login shell.
+OpenIMP reads many `OPENIMP_*` variables; this page lists the ones documented for **RC1 (v2026.10.11-rc1)** (checked against `src/` and `docs/OPENIMP_BEYOND_VENDOR.md` at the tag). Switches that exist only in later work (agg-36) are not listed. They are read by `libimp.so` inside the application process, so set them in the application's init script or environment, not in your login shell.
 
 Class: **user-facing** means safe to set in production. **debug-only** means diagnostics or A/B rollback; do not set in production.
 
@@ -61,4 +61,4 @@ Note on `OPENIMP_T10_RC` / `OPENIMP_T20_RC`: the OEM-style controller is the def
 | `OPENIMP_T30_HELIX_TIMEOUT_MS`, `OPENIMP_T23_HELIX_TIMEOUT_MS` | shorter Helix wait than the OEM 20 s (100..20000), for testing the failure limit | debug-only |
 | `OPENIMP_T23_*`, `OPENIMP_HELIX_*`, `OPENIMP_P1_*`, `OPENIMP_P2_*` | internal bring-up/trace switches, not documented | internal |
 
-Further variables exist in the source; treat everything not listed here as internal. Variables are read once, usually at channel or interface creation, so a restart of the streamer is needed.
+Further variables exist in the source; treat everything not listed here as internal. Variables are read once, usually at channel or interface creation, so a restart of the application is needed.

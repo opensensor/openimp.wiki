@@ -6,7 +6,7 @@ After flashing a full image, a short check per camera:
 
 1. **Boot and modules:** `lsmod` shows `tx_isp_<soc>` and the sensor module; `dmesg` has no oops, no `Call Trace`, no `ispmem`/rmem shortfall lines.
 2. **Boot guard:** `S10isp-guard status` shows no `pending` after 5 minutes of uptime and no `tripped`.
-3. **Streams:** pull the main stream and the sub stream for a few seconds each (RTSP or the streamer's HTTP endpoints); decode the result with an external decoder and check for errors.
+3. **Streams:** pull the main stream and the sub stream for a few seconds each (RTSP or the application's HTTP endpoints); decode the result with an external decoder and check for errors.
 4. **Snapshots:** 30 consecutive JPEG snapshots, all non-empty and decodable. The campaign criterion is 30/30.
 5. **MJPEG / MP4:** pull a few seconds and decode.
 6. **Memory:** record the OpenIMP rmem peak line and `MemFree`.
@@ -17,7 +17,7 @@ Pass criteria used in the campaign: 30/30 snapshots, 0 oops, 0 VPU errors, boot 
 
 ## Reload test
 
-With the streamer stopped, `rmmod`/`insmod` the ISP module 10 times (with and without `kill -9` of the streamer before), expect refcount 0 and 0 oops after every cycle.
+With the application stopped, `rmmod`/`insmod` the ISP module 10 times (with and without `kill -9` of the application before), expect refcount 0 and 0 oops after every cycle.
 
 ## Soak
 
@@ -27,13 +27,13 @@ Run the streams for hours (the longest campaign runs were 2 h 34 min to 2 h 53 m
 
 To judge the open stack fairly:
 
-- Build **two full OTA images** that differ only in the ISP choice (`THINGINO_ISP_OPEN` versus `THINGINO_ISP_PROPRIETARY`), same streamer revision, same configuration.
+- Build **two full OTA images** that differ only in the ISP choice (`THINGINO_ISP_OPEN` versus `THINGINO_ISP_PROPRIETARY`), same application revision, same configuration.
 - Same camera, same scene, same lighting (night scenes are repeatable); one warm-up period before measuring.
-- Measure: streamer CPU (all threads), system CPU, resident memory and thread count, time from start to first image, snapshot latency (average of 10), bitrate main/sub at the same target, `MemFree`.
+- Measure: application CPU (all threads), system CPU, resident memory and thread count, time from start to first image, snapshot latency (average of 10), bitrate main/sub at the same target, `MemFree`.
 - Rate-control A/B: same target bitrate (for example 1200 kbit/s) for 60 s per mode (CBR, VBR, SMART).
 - Image checks: compare mean luma and white-balance gains on neutral regions; use the same exposure limits.
 
-Example result (T20, night scene): streamer CPU 10.5 % versus 25.2 %, system CPU 15.3 % versus 33.5 %, first image 2.5 s versus 3.0 s, snapshot latency 0.20 s versus 0.45 s, free memory 46.9 MB versus 52.3 MB.
+Example result (T20, night scene): application CPU 10.5 % versus 25.2 %, system CPU 15.3 % versus 33.5 %, first image 2.5 s versus 3.0 s, snapshot latency 0.20 s versus 0.45 s, free memory 46.9 MB versus 52.3 MB.
 
 ## Debug-only tools
 

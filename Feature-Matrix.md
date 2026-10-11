@@ -4,7 +4,7 @@ State: **RC1 v2026.10.11-rc1** (OpenIMP agg-35 687a68e4, open-tx-isp 6e464ac7). 
 
 - Full matrix, pinned to the RC1 tag: [`docs/FEATURE_MATRIX.md`](https://github.com/opensensor/openimp/blob/v2026.10.11-rc1/docs/FEATURE_MATRIX.md)
 - HTML version: [`feature-matrix.html`](https://htmlpreview.github.io/?https://github.com/opensensor/openimp/blob/v2026.10.11-rc1/docs/feature-matrix.html)
-- For streamer authors: [`OPENIMP_BEYOND_VENDOR.md`](https://github.com/opensensor/openimp/blob/v2026.10.11-rc1/docs/OPENIMP_BEYOND_VENDOR.md), summarised in [Beyond the Vendor](Beyond-the-Vendor)
+- For application authors: [`OPENIMP_BEYOND_VENDOR.md`](https://github.com/opensensor/openimp/blob/v2026.10.11-rc1/docs/OPENIMP_BEYOND_VENDOR.md), summarised in [Beyond the Vendor](Beyond-the-Vendor)
 - Release: [v2026.10.11-rc1](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1); other pages: [Per-SoC Status](Per-SoC-Status), [Changelog](Changelog)
 
 ## How to read it
@@ -84,4 +84,4 @@ Where a cell and the changelog disagree, the changelog and the detail section wi
 
 ## Known issues of RC1
 
-See the "Known issues (RC1)" list in the [Changelog](Changelog#rc1-v20261011-rc1): T41 channel 1 colour at night, one unexplained T31 black picture of about 80 s, T23 dusk day/night flapping with one streamer (streamer logic), T40 CBR at about 20 % of the target and no H.265.
+See the "Known issues (RC1)" list in the [Changelog](Changelog#rc1-v20261011-rc1): T41 channel 1 colour at night, one unexplained T31 black picture of about 80 s, T23 dusk day/night flapping (decided by the application), T40 CBR at about 20 % of the target and no H.265.

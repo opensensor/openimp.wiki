@@ -20,10 +20,9 @@ BR2_PACKAGE_THINGINO_ISP_OPEN=y
 |---|---|
 | `BR2_PACKAGE_THINGINO_ISP_PROPRIETARY` | Vendor driver and libimp (default on SoCs the open stack does not cover) |
 | `BR2_PACKAGE_THINGINO_ISP_OPEN` | open-tx-isp plus OpenIMP where supported (default in thingino's `aperto` branch on supported SoCs; menu text "Open ISP stack (experimental)") |
-| `BR2_PACKAGE_THINGINO_ISP_OPEN_VENDOR_LIBIMP` | Open kernel driver with the vendor `libimp.so` (to tell kernel problems from OpenIMP problems; keeps `IMP_AENC/ADEC` for streamers that need them) |
+| `BR2_PACKAGE_THINGINO_ISP_OPEN_VENDOR_LIBIMP` | Open kernel driver with the vendor `libimp.so` (to tell kernel problems from OpenIMP problems; keeps `IMP_AENC/ADEC` for applications that need them) |
 | `BR2_PACKAGE_OPEN_TX_ISP`, `BR2_PACKAGE_OPENIMP` | selected automatically by the choice above |
 | `BR2_PACKAGE_THINGINO_ISP_GUARD` | optional boot guard, see [Installing and Switching](Installing-and-Switching) |
-| `BR2_PACKAGE_THINGINO_STREAMER_TIMPS` | timps streamer; `USE_OPENIMP=1` is derived from `BR2_PACKAGE_OPENIMP` |
 
 How the packages build:
 

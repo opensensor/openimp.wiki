@@ -18,7 +18,7 @@ The first tag is the release candidate **`v2026.10.11-rc1`** (2026-10-11), set o
 | OpenIMP | `fe9307c` (agg-35 687a68e4 + RC1 documentation) | `next` (Lu-Fi) and `aperto` (opensensor) are at the tag |
 | open-tx-isp | `191be6c5` (driver 6e464ac7 + RC1 documentation) | `next` (Lu-Fi) and `aperto` (opensensor) are at the tag |
 
-Release pages: [openimp](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1), [open-tx-isp](https://github.com/opensensor/open-tx-isp/releases/tag/v2026.10.11-rc1). Supported SoCs: release T10, T20, T21, T23, T31; experimental T30, T40, T41. Recommended streamer: timps v1.10.0. After RC1 the next work (agg-36: T40 rate control and H.265, further vendor-API gaps, T41 mask/zoom) goes through `next` and reaches `aperto` after its own soak.
+Release pages: [openimp](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1), [open-tx-isp](https://github.com/opensensor/open-tx-isp/releases/tag/v2026.10.11-rc1). Supported SoCs: release T10, T20, T21, T23, T31; experimental T30, T40, T41. After RC1 the next work (agg-36: T40 rate control and H.265, further vendor-API gaps, T41 mask/zoom) goes through `next` and reaches `aperto` after its own soak.
 
 Development and the device-test campaign run in the Lu-Fi forks (integration branch `next`, topic branches `claude/<topic>`); tested work reaches `aperto` after a clean soak.
 
