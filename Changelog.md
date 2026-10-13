@@ -1,6 +1,6 @@
 # Changelog
 
-Release candidate **RC1 (v2026.10.11-rc1)** is the newest entry. Release pages: [openimp](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1), [open-tx-isp](https://github.com/opensensor/open-tx-isp/releases/tag/v2026.10.11-rc1) (the same tag exists in the Lu-Fi forks and in the opensensor repositories).
+Release candidate **RC1 (v2026.10.11-rc1)** is the newest release entry; work merged into `next` after RC1 (agg-36 to agg-38, not released) is listed first. Release pages: [openimp](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1), [open-tx-isp](https://github.com/opensensor/open-tx-isp/releases/tag/v2026.10.11-rc1) (the same tag exists in the Lu-Fi forks and in the opensensor repositories).
 
 This page contains the **complete** open-stack changelog: the RC1 summary first, then the state by camera and area, then the full dated log of the test campaign (since 2026-09-30) for OpenIMP, open-tx-isp and the thingino integration. The same text is kept in the repository as [`docs/OPEN_STACK_CHANGELOG.md`](https://github.com/opensensor/openimp/blob/v2026.10.11-rc1/docs/OPEN_STACK_CHANGELOG.md) (pinned to the RC1 tag).
 
@@ -8,11 +8,50 @@ Cameras are anonymised: cam-A (T31), cam-B (T23), cam-C (T20), cam-D (T21), cam-
 
 ## Contents
 
+- [After RC1: next (agg-36 to agg-38)](#after-rc1-next-agg-36-to-agg-38-state-of-2026-10-12)
 - [RC1 (v2026.10.11-rc1)](#rc1-v20261011-rc1)
 - Highlights by area, state by camera, OpenIMP and open-tx-isp tables
 - Dated log of the campaign, newest first (2026-10-10 back to 2026-09-30)
 
 Status words such as "in branch, not yet in an aggregate" in the dated log are historic and describe the moment of writing. What RC1 contains is defined by the RC1 section below and its "Next" list.
+
+## After RC1: `next` (agg-36 to agg-38, state of 2026-10-12)
+
+Everything in this section is **in `next` but not in RC1 and not released**. The aggregates agg-36, agg-37 and agg-38 were verified by build and host tests only (`make check`, `make release-check`, strict export check T10 to T41); **no soak has run yet**. Where an item says "device-tested" it was run on a camera on its topic branch; everything else is "host/build only, device test pending". Not in `next` (in progress): the T40 open kernel driver on the T40XP board with the sc830ai sensor delivers real frames, but it is not released and not part of any aggregate.
+
+### agg-38 (2026-10-12)
+
+- **AWB statistics with a freshness contract:** T23/T31 `IMP_ISP_Tuning_GetAwbZone` (vendor 675-byte block and scaling) and T40/T41 `IMP_ISP_Tuning_GetAwbStatistics` (2700-byte planes) return 0 only for statistics of a current frame (the driver answers `-EAGAIN` for data older than one second or no running stream); capability symbols `OpenIMP_Cap_AwbZone` / `OpenIMP_Cap_AwbStatistics`. Device-tested on cam-A (T31), cam-B (T23), cam-K (T40, vendor kernel) and cam-F (T41).
+- **T31 CBR under an impossible scene (fix):** the rate controller's buffer debt is now bounded (4 buffers), so the QP no longer collapses after about 700 pictures and recovers within about 15 s once the scene is easy again. Host test; device test pending.
+- **Thread names:** every OpenIMP thread is named (`top -H` shows which one uses the CPU). No behaviour change.
+- **Helix per-frame encode path at `-O2`** on T10/T20/T21/T23/T30 (per-frame code was slowed by the size-optimised build); exported symbols unchanged; CPU A/B on a device pending.
+- **T40 night work:** fixes for the getters that failed in the first T40 device run (`GetHVFlip`, `GetBcshHue`, `GetISPRunningMode`, `IMP_Encoder_Query`), SEI user data, draw attributes, OSD group callback and ISP-drawn regions, digital gain, `GetRaw`. `IMP_ISP_StartNightMode` and `IMP_ISP_Bypass_Bind` are **device-tested** on cam-K (same return codes as the vendor library, black-and-white picture in night mode); the rest is host-tested.
+- **T41 ISP tuning calls of the vendor libimp 1.2.6** (AE/AWB converge step, CT trend offset, EV/AT list, TMO curve, statistics configuration, `WaitFrameDone`, `GetHVFlip`) with the matching driver handlers. Seven of them were device-tested on cam-F; `WaitFrameDone` still returns a constant frame counter and the TMO curve showed no visible effect in that configuration.
+- **open-tx-isp:**
+  - T31/T23 module parameter `fcrop_upscale_pct` is capped at 100 (2.0x); 150 % (2.5x) hard-hung a T31 until the hardware watchdog reset it.
+  - T31 sharpness mapping re-applied on a bank refresh like the stock driver.
+  - T41 reload fixes (VIN index bound, module pinned while frame-channel files are open, IRQs freed with their dev_id); 50 load/unload cycles clean on cam-F.
+  - Vendor-compatible `/proc/jz/sensor` file layout (host test only).
+  - T23 build fix: the crop cap used `READ_ONCE`, which the 3.10 kernel lacks.
+
+### agg-37 (2026-10-11, host/build only unless stated)
+
+- **Smaller `libimp.so` and modules:** `-Os` for the library with `-O2` kept for per-pixel, per-macroblock, audio and floating-point files (`OPENIMP_SIZE_OPT=0` builds all at `-O2`); Helix SoCs drop the AVPU session code; T31 kernel module exports only the symbols other modules import (about -46 KB), T10/T20 modules about -20 KB each.
+- **T23 OEM Helix worker bridge off by default** (`OPENIMP_T23_HELIX_BRIDGE=0`): the native Helix encoder is the only H.264 backend on T23; `IMP_Decoder_*` fails on T23 unless the bridge is built in again.
+- **T10/T20:** `SetAntiFogAttr` (driver preset that cannot hang) and `SetMeshShadingScale` exported like the vendor 3.12.0 library; `IMP_Encoder_SetChnRcTrigLevel`.
+- **T23 `SwitchBin` reworked:** the new day/night banks are validated in a private buffer and published by pointer; no copy over the live banks. T23/T31 module parameter `msca_flip_state` (read-only) shows who flips each axis.
+- **T40:** HEVC FixQP with the vendor lambda tables (4K bit-rate deviation +27 % to -1 %), `SetChnMapRoi` and `SetChnRoiAttr` behind `OPENIMP_T40_ROI=1`, about 22 ISP control functions, quiet kernel log (`t40_runtime_trace=1` restores it).
+- **T41:** `IMP_ISP_Set/GetISPBypass` (the driver does not serve that ioctl yet), run-time `SetChnBitRate` regenerates the hardware rate-control thresholds; driver stability fixes (handle counting of `/dev/isp-m0`, real DMA buffer for IVDC, out-of-object accesses removed, unrecovered WDR fusion body refused unless `t41_wdr_fusion_unsafe=1`), quiet kernel log, `/proc/jz/isp` watcher (report only). Of these, the handle counting was device-verified on cam-F in the agg-38 session.
+- **`SU_Base_Shutdown`** syncs and then sends init SIGTERM (busybox reboots) by default; `OPENIMP_SU_SHUTDOWN=poweroff|vendor` selects the other behaviours.
+- **Tooling:** `make release-check` (host tests, build of every SoC, strict export check) and `make export-check` (compares exports with the vendor lists). The matrix was corrected from it (T41 cells, T10/T20/T21 `Encoder_Get/SetChnCrop` missing, 11 T40 OSD rows exported).
+
+### agg-36 (2026-10-11)
+
+- **T40 encoder (device-tested on cam-K on its branch):** frame-level rate control (CBR/VBR follow the target; this addresses the "about 20 %" RC1 known issue), AVPU command lists as the vendor library, H.265 with correct PPS and hardware rate control.
+- **T40 ISP-drawn OSD, `Get/SetMask` and `SwitchBin`:** device-tested against the vendor library. T41 `SwitchBin`, `AutoZoom`, `SetMaskBlock`/`GetMaskBlock`, `SetScalerLv`: host tests and module builds only.
+- **Log level:** `OPENIMP_LOG_LEVEL` (0..7, default 5 = notice); per-frame information lines are silent by default. Build switch `OPENIMP_DEBUG` (default 0) compiles the developer traces out; stripped `.text` shrinks by about 24 to 29 % per SoC.
+- **IVS:** a frame fed right after a result is no longer dropped (`OPENIMP_IVS_VENDOR_ORDER=1` restores the vendor order).
+- **Vendor-API gaps:** T30 317 of 334 vendor exports (was 271, host tests only, no T30 camera); `SetbufshareChn` value kept and checked like the vendor; vendor return codes for several T10/T20/T21 encoder calls and T23 `SetChnROI`/`GetChnROI`.
 
 ## RC1 (v2026.10.11-rc1)
 

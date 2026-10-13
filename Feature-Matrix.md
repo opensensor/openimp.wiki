@@ -7,6 +7,16 @@ State: **RC1 v2026.10.11-rc1** (OpenIMP agg-35 687a68e4, open-tx-isp 6e464ac7). 
 - For application authors: [`OPENIMP_BEYOND_VENDOR.md`](https://github.com/opensensor/openimp/blob/v2026.10.11-rc1/docs/OPENIMP_BEYOND_VENDOR.md), summarised in [Beyond the Vendor](Beyond-the-Vendor)
 - Release: [v2026.10.11-rc1](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1); other pages: [Per-SoC Status](Per-SoC-Status), [Changelog](Changelog)
 
+## Since RC1 (`next`, agg-36 to agg-38, not released)
+
+The table below is the RC1 state. `next` has moved on (build and host tests only, no soak yet); changes that touch matrix cells, device-tested where stated (details: [Changelog](Changelog)):
+
+- **T40:** frame-level rate control, AVPU command lists and H.265 (device-tested on its branch), ISP-drawn OSD, `Get/SetMask`, `SwitchBin` (device-tested), `StartNightMode` and `Bypass_Bind` (device-tested), `GetAwbStatistics` (device-tested); SEI, draw attributes, ROI map and about 22 ISP controls host-tested. Gap count 120 to 109 after agg-36.
+- **T41:** seven ISP tuning calls of libimp 1.2.6 device-tested (AE/AWB converge step, CT trend offset, EV/AT list, statistics configuration, `GetHVFlip`), `GetAwbStatistics` device-tested; `WaitFrameDone` returns a constant counter; `SwitchBin`, `AutoZoom`, mask block and scaler level host-tested only. Gap count 179 to 177.
+- **T23/T31:** `GetAwbZone` device-tested with the vendor block and a freshness check; T23 gaps 15 to 14.
+- **T30:** 317 of 334 vendor exports (host tests only, no camera); gaps 54 to 19.
+- **In progress, not in `next`:** the open T40 kernel driver on the T40XP/sc830ai board delivers real frames but is not released.
+
 ## How to read it
 
 Release SoCs: **T10, T20, T21, T23, T31**. **T30, T40 and T41 are experimental** and not part of the release promise. The T30 and T40 columns were added on 2026-10-10 from host and build evidence only (no T30 camera in the lab; T40 has had one first device run, see [Per-SoC Status](Per-SoC-Status)), so no T30 cell is better than "in progress".
