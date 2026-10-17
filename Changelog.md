@@ -8,12 +8,34 @@ Cameras are anonymised: cam-A (T31), cam-B (T23), cam-C (T20), cam-D (T21), cam-
 
 ## Contents
 
+- [RC2 work in progress (2026-10-17, branches, not in next)](#rc2-work-in-progress-2026-10-17-branches-not-in-next)
 - [After RC1: next (agg-36 to agg-38)](#after-rc1-next-agg-36-to-agg-38-state-of-2026-10-12)
 - [RC1 (v2026.10.11-rc1)](#rc1-v20261011-rc1)
 - Highlights by area, state by camera, OpenIMP and open-tx-isp tables
 - Dated log of the campaign, newest first (2026-10-10 back to 2026-09-30)
 
 Status words such as "in branch, not yet in an aggregate" in the dated log are historic and describe the moment of writing. What RC1 contains is defined by the RC1 section below and its "Next" list.
+
+## RC2 work in progress (2026-10-17, branches, not in `next`)
+
+Branches: OpenIMP `claude/rc2-t40-t41` (45d8cb8), open-tx-isp `claude/t41-boot-oops` (a44b5a25), `claude/t41-ae-perframe` (95f86744) and `fable/t40-3a-perframe` (patches 0039..0094). Camera naming: the second T41 board (gc5603), the Cinnado D1 T41NQ board (sc5336) and the T40 board. Only items with a device result are listed as done.
+
+Done (device-tested):
+
+- **T41 apitest, rc2 library:** sys, fs, enc, osd, ivs, isp, su areas PASS 217, FAIL 0, N/A 30, SKIP 44, no oops. First run (old test binary) had 9 FAILs; causes: two stale test expectations (MaxDelay, GetTimedFrame window), ROI now N/A without `OPENIMP_T41_ROI=1`, and two real gaps fixed in the library: `IMP_ISP_Tuning_GetWdrOutputMode` (the open driver refuses 0x08000054; the library accepts the value and reads it back, the vendor functions are empty stubs) and `IMP_ISP_GetDefaultBinPath` (reports the bin the driver loaded, `/etc/sensor/<sensor>-t41.bin`).
+- **T41 boot oops (exit_creds in the streamer, 2 occurrences) fixed:** use-after-free of the `isp_fw_process` task. A failed first `AddSensor` closes the device before the worker ran, `kthread_stop` returns -EINTR, the driver treated that as failure and kept the stale pointer; the retry then stopped a freed task. Fix: clear the pointer first (xchg), -EINTR is a normal early stop. Verified deterministically with a diagnostic module parameter (3/3 cycles, old logic reproduced the stale stop) and 12 clean boots. Open (streamer side): why the first `AddSensor` fails sporadically (`tisp_top_init` -16).
+- **T41 AE regulates** (safe-AE controller): (1) a duplicate knot in the sc5336 target table made the metering return -1 every frame and froze IT/gain at the init values, so the picture stayed black and day/night stayed on day; now non-decreasing knots are accepted and any metering failure falls back to histogram mean; (2) gc5603: the coarse gain LUT plus the deflicker lattice kept AE outside the band, now IT is trimmed off the lattice first; (3) lattice/trim alternation at the gain limit; (4) the sensor frame rate was undone by the sensor module at stream-on (VTS 1800 with max IT 2152 gave black frames), now re-sent after the deferred sensor start. Results: dark room IT 2152 / 32x reached within 4 s; light on back to IT 1620 / 2.9x (zone mean 62, target 63) within about 4 s; 2x target step in under 1 s; gc5603 zone mean 71/70 stable; 0 oops on both boards. Not soaked; AE vendor lift (`t41_safe_ae_controller=0`) is still the unrepaired mechanical lift.
+- **T40 vendor AE per frame (devtest, T40 board):** the lift defects were repaired in sequence (divisor shifted twice, anti-flicker IT ladder built from a zero fps rational, module-context structures): AE converges 2-3 frames after the first allocation, zone mean 44 = target 44, IT 1875, gain about 6x, stable, no oops. The vendor stack on the same board uses the same IT regime with gain 1.1-1.3x, so our gain is still 4-5x high for the same luma (stats scaling or devtest pipeline state, open). Anti-flicker: `t40_allow_antiflick` default 1 and Set/Get fixed (before: the runtime switch oopsed on Get, off it ignored the request); ladder 469/938/1406/1875 at 50 Hz.
+- **T40 OpenIMP (rc2):** CPUInfo reads the real variant ("T40-XP" on the device), `SetAntiFlickerAttr`/`GetAntiFlickerAttr` send CID 0x08000026 (device: Set rc=0, driver logs the request), `SetI2dAttr` refuses an active rotate/flip/mirror request, CappedVBR/CappedQuality are marked emulated, an AVPU/JPEG failure becomes an error instead of a grey stream (static review only; not provocable in the devtest state).
+- **Cinnado D1 T41NQ (thingino profile `claude/cinnado-d1-t41`):** full OTA flashed by programmer: stream, WLAN, IR cut, PTZ and the status LEDs work (new `thingino-leds` module gives `/sys/class/leds/led_*` on the 4.4 kernel, LEDs confirmed by eye). Hostname from the overlay honoured.
+- **agg-40 (thingino, test cameras) failure explained:** `/init` matched `ram` anywhere in the command line, so the new `ramoops.*` bootargs skipped the overlay and the cameras came up without network; init now matches the `root=` value only (the cameras were restored from agg-39). The pstore/ramoops feature itself was dropped on the same day (the reserved RAM does not survive a reset on the T10; remote syslog already captures crashes).
+
+In progress (branches, not done):
+
+- T40 module-context inits (gamma, LSC, CCM, BCSH, CLM) default off: gamma/LSC clean, CCM clean without refresh, BCSH/CCM refresh hangs; T40 AE with a real streamer and the anti-flicker start path (streamer applies `anti_flicker`, no `tisp_s_antiflick` seen in the kernel log).
+- T41: gc5603 strong blue/cyan cast (AWB/CCM), the day/night detector does not see the moving exposure yet (streamer side), IT-max lattice node and ISP digital gain for the LUT remainder, thinning the one-shot AE diagnostics before merge, light-on recovery to be repeated with a verifiably lit room.
+- Cinnado D1: PTZ tilt blocks at the software limit (no end switch homing), reset button on 4.4 (`thingino-userkeys`) built and untested, daylight colour test, upstream PR of `thingino-leds` after approval.
+- T31 "scheduling while atomic" in a short-lived helper after 4.7 days of uptime: analysis points to a preempt count of -1 (an extra unlock or an overwritten `thread_info`), not a leak; the camera logs were not readable, no conclusion yet.
 
 ## After RC1: `next` (agg-36 to agg-38, state of 2026-10-12)
 

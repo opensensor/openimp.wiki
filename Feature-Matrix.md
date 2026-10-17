@@ -7,6 +7,10 @@ State: **RC1 v2026.10.11-rc1** (OpenIMP agg-35 687a68e4, open-tx-isp 6e464ac7). 
 - For application authors: [`OPENIMP_BEYOND_VENDOR.md`](https://github.com/opensensor/openimp/blob/v2026.10.11-rc1/docs/OPENIMP_BEYOND_VENDOR.md), summarised in [Beyond the Vendor](Beyond-the-Vendor)
 - Release: [v2026.10.11-rc1](https://github.com/opensensor/openimp/releases/tag/v2026.10.11-rc1); other pages: [Per-SoC Status](Per-SoC-Status), [Changelog](Changelog)
 
+## RC2 work in progress (2026-10-17, branches, not in `next`)
+
+Device-tested on branches (details: [Changelog](Changelog)): T41 apitest 217 PASS / 0 FAIL (`GetWdrOutputMode` accepted and read back like the vendor no-op, `GetDefaultBinPath` reports the loaded bin; encoder ROI stays opt-in); T41 AE regulates (dark room IT 2152 / 32x within 4 s, light on back in about 4 s, two sensors; sc5336 target-table knot, gc5603 gain LUT, frame-rate re-apply fixed); T41 boot oops fixed; T40 vendor AE converges per frame in the open driver (devtest, gain still 4-5x above the vendor), T40 anti-flicker Set/Get fixed and on by default; Cinnado D1 T41 profile with IR cut, PTZ and LEDs. Open: T40 module-context inits (BCSH/CCM refresh hang), T41 gc5603 colour cast, streamer day/night detector, PTZ homing.
+
 ## Since RC1 (`next`, agg-36 to agg-38, not released)
 
 The table below is the RC1 state. `next` has moved on (build and host tests only, no soak yet); changes that touch matrix cells, device-tested where stated (details: [Changelog](Changelog)):
@@ -15,7 +19,7 @@ The table below is the RC1 state. `next` has moved on (build and host tests only
 - **T41:** seven ISP tuning calls of libimp 1.2.6 device-tested (AE/AWB converge step, CT trend offset, EV/AT list, statistics configuration, `GetHVFlip`), `GetAwbStatistics` device-tested; `WaitFrameDone` returns a constant counter; `SwitchBin`, `AutoZoom`, mask block and scaler level host-tested only. Gap count 179 to 177.
 - **T23/T31:** `GetAwbZone` device-tested with the vendor block and a freshness check; T23 gaps 15 to 14.
 - **T30:** 317 of 334 vendor exports (host tests only, no camera); gaps 54 to 19.
-- **In progress, not in `next`:** the open T40 kernel driver on the T40XP/sc830ai board delivers real frames but is not released.
+- **In progress, not in `next`:** the open T40 kernel driver on the T40XP/sc830ai board delivers real frames but is not released. State 2026-10-15 (driver branch `claude/t40-integration-1015`): test application 24/0, 10 minutes of streaming without an oops, colour cast solved with an opt-in (colour-saturation index about 8), CDNS/YSP/ADR as opt-in vendor-equivalent blocks.
 
 ## How to read it
 
